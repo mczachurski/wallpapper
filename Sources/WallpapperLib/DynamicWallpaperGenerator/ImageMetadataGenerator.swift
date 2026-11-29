@@ -65,7 +65,7 @@ public class ImageMetadataGenerator {
 
         let sequenceInfo = SequenceInfo()
 
-        for (index, item) in self.pictureInfos.enumerated() {
+        for item in self.pictureInfos {
 
             if item.isForLight != nil || item.isForDark != nil {
                 if sequenceInfo.apperance == nil {
@@ -74,11 +74,11 @@ public class ImageMetadataGenerator {
             }
             
             if item.isForLight ?? false {
-                sequenceInfo.apperance?.lightIndex = index
+                sequenceInfo.apperance?.lightIndex = self.getImageIndex(fileName: item.fileName)
             }
 
             if item.isForDark ?? false {
-                sequenceInfo.apperance?.darkIndex = index
+                sequenceInfo.apperance?.darkIndex = self.getImageIndex(fileName: item.fileName)
             }
 
             if let altitude = item.altitude, let azimuth = item.azimuth {

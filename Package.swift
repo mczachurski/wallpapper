@@ -1,8 +1,9 @@
-// swift-tools-version:5.2
+// swift-tools-version: 6.4
 import PackageDescription
 
 let package = Package(
     name: "wallpapper",
+    platforms: [.macOS(.v12)],
     products: [
         .library(name: "WallpapperLib", targets: ["WallpapperLib"]),
         .executable(name: "wallpapper", targets: ["Wallpapper"]),
@@ -11,7 +12,7 @@ let package = Package(
     dependencies: [],
     targets: [
         .target(name: "WallpapperLib", dependencies: []),
-        .target(name: "Wallpapper", dependencies: ["WallpapperLib"]),
-        .target(name: "WallpapperExif", dependencies: ["WallpapperLib"])
+        .executableTarget(name: "Wallpapper", dependencies: ["WallpapperLib"]),
+        .executableTarget(name: "WallpapperExif", dependencies: ["WallpapperLib"])
     ]
 )

@@ -16,8 +16,8 @@ public class ConsoleIO {
         case .standard:
             print(message)
         case .debug:
-            fputs("\(message)", stdout)
-            fflush(stdout)
+            fputs("\(message)", stderr)
+            fflush(stderr)
         case .error:
             fputs("Error: \(message)\n", stderr)
         }

@@ -1,13 +1,13 @@
 # 💻 wallpapper / wallpapper-exif
 
 ![Build Status](https://github.com/mczachurski/wallpapper/workflows/Build/badge.svg)
-[![Swift 5.2](https://img.shields.io/badge/Swift-5.2-orange.svg?style=flat)](ttps://developer.apple.com/swift/)
+[![Swift 6.4](https://img.shields.io/badge/Swift-6.4-orange.svg?style=flat)](https://www.swift.org/install/macos/)
 [![Swift Package Manager](https://img.shields.io/badge/SPM-compatible-4BC51D.svg?style=flat)](https://swift.org/package-manager/)
 [![Platforms OS X | Linux](https://img.shields.io/badge/Platforms-macOS%20-lightgray.svg?style=flat)](https://developer.apple.com/swift/)
 
 ![wallpaper](Images/wallpaper.png)
 
-This is a simple console application for macOS to create the dynamic wallpapers introduced in macOS Mojave. [Here](https://www.youtube.com/watch?v=TVqfPzdsbzY) you can watch how dynamic wallpapers work. Also, you can read more about dynamic wallpapers in the following articles:
+This is a console application for macOS 12 and later that creates the dynamic wallpapers introduced in macOS Mojave. [Here](https://www.youtube.com/watch?v=TVqfPzdsbzY) you can watch how dynamic wallpapers work. Also, you can read more about dynamic wallpapers in the following articles:
 
 - [macOS Mojave dynamic wallpaper](https://itnext.io/macos-mojave-dynamic-wallpaper-fd26b0698223)
 - [macOS Mojave dynamic wallpapers (II)](https://itnext.io/macos-mojave-dynamic-wallpapers-ii-f8b1e55c82f)
@@ -25,7 +25,7 @@ Below you can download prepared dynamic wallpapers:
 
 ## Build and install
 
-You need to have the latest Xcode (10.2) and Swift 5 installed.
+Building from source requires Swift 6.4 or later and the macOS SDK from Xcode 27 or later. CI uses Swift 6.4.3.
 
 ### Homebrew
 
@@ -44,20 +44,17 @@ Open your terminal and run the following commands.
 $ git clone https://github.com/mczachurski/wallpapper.git
 $ cd wallpapper
 $ swift build --configuration release
-$ sudo cp .build/release/wallpapper /usr/local/bin
-$ sudo cp .build/release/wallpapper-exif /usr/local/bin
+$ bin_path=$(swift build --configuration release --show-bin-path)
+$ sudo cp "$bin_path/wallpapper" "$bin_path/wallpapper-exif" /usr/local/bin/
 ```
 
-If you are using Swift version 4.1, please edit the `Package.swift` file and put your version of Swift (on the first line).
-
-Also, you can build using the `build.sh` script (it uses `swiftc` instead of the Swift CLI).
+You can also use `build.sh` to build both executables and copy them to `output/`.
 
 ```bash
 $ git clone https://github.com/mczachurski/wallpapper.git
 $ cd wallpapper
 $ ./build.sh
-$ sudo cp .output/wallpapper /usr/local/bin
-$ sudo cp .output/wallpapper-exif /usr/local/bin
+$ sudo cp output/wallpapper output/wallpapper-exif /usr/local/bin/
 ```
 
 Now in the console you can run `wallpapper -h` and you should get a response similar to the following one.

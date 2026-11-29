@@ -25,6 +25,7 @@ public class DynamicWallpaperExtractor {
             throw MetadataExtractorError.imageMetadataNotCreated
         }
         
+        var writeError: Error?
         CGImageMetadataEnumerateTagsUsingBlock(imageMetadataValue, nil, nil) { (value, metadataTag) -> Bool in
 
             let valueString = value as String
@@ -38,16 +39,29 @@ public class DynamicWallpaperExtractor {
                 return true
             }
             
-            if valueString.starts(with: "apple_desktop:solar") || valueString.starts(with: "apple_desktop:h24") {
-                guard let decodedData = Data(base64Encoded: valueTag) else {
-                    self.consoleIO.writeMessage("\tError during convert tag into binary data")
-                    return true
+            let isSequence = valueString.starts(with: "apple_desktop:solar") || valueString.starts(with: "apple_desktop:h24")
+            guard isSequence || valueString.starts(with: "apple_desktop:apr") else {
+                self.consoleIO.writeMessage("\tvalue: \(valueTag)")
+                return true
+            }
+
+            guard let decodedData = Data(base64Encoded: valueTag) else {
+                self.consoleIO.writeMessage("\tError during convert tag into binary data")
+                return isSequence
+            }
+
+            if let outputFileName = outputFileName {
+                let plistFile = URL(fileURLWithPath: outputFileName)
+                do {
+                    try decodedData.write(to: plistFile)
+                    self.consoleIO.writeMessage("\tSaved plist file: \(plistFile)")
+                } catch {
+                    writeError = error
+                    return false
                 }
-                
-                if let outputFileName = outputFileName {
-                    self.saveImage(decodedData: decodedData, outputFileName: outputFileName)
-                }
-                
+            }
+
+            if isSequence {
                 let decoder = PropertyListDecoder()
                 guard let sequenceInfo = try? decoder.decode(SequenceInfo.self, from: decodedData) else {
                     self.consoleIO.writeMessage("\tError during convert tag into object")
@@ -73,16 +87,7 @@ public class DynamicWallpaperExtractor {
                         self.consoleIO.writeMessage("\timage index: \(timeItem.imageIndex), time: \(timeItem.time)")
                     }
                 }
-            } else if valueString.starts(with: "apple_desktop:apr") {
-                guard let decodedData = Data(base64Encoded: valueTag) else {
-                    self.consoleIO.writeMessage("\tError during convert tag into binary data")
-                    return false
-                }
-                
-                if let outputFileName = outputFileName {
-                    self.saveImage(decodedData: decodedData, outputFileName: outputFileName)
-                }
-                
+            } else {
                 let decoder = PropertyListDecoder()
                 guard let apperance = try? decoder.decode(Apperance.self, from: decodedData) else {
                     self.consoleIO.writeMessage("\tError during convert tag into object")
@@ -92,23 +97,13 @@ public class DynamicWallpaperExtractor {
                 self.consoleIO.writeMessage("[APPERANCE]")
                 self.consoleIO.writeMessage("\timage index: \(apperance.darkIndex), dark")
                 self.consoleIO.writeMessage("\timage index: \(apperance.lightIndex), light")
-            } else {
-                self.consoleIO.writeMessage("\tvalue: \(valueTag)")
             }
-            
+
             return true
         }
-    }
-    
-    private func saveImage(decodedData: Data, outputFileName:  String) {
-        let path = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
-        let plistFile = path.appendingPathComponent(outputFileName)
-        do {
-            try decodedData.write(to: plistFile)
-            self.consoleIO.writeMessage("\tSaved plist file: \(plistFile)")
-        }
-        catch {
-            self.consoleIO.writeMessage("\tError during writing plist file: \(plistFile)")
+
+        if let writeError {
+            throw writeError
         }
     }
 }

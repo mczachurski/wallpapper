@@ -44,7 +44,8 @@ class Program {
                 wallpapperItems.append(wallpapperItem)
             }
 
-            return try self.printJsonString(wallpapperItems: wallpapperItems)
+            try self.printJsonString(wallpapperItems: wallpapperItems)
+            return true
         } catch (let error as WallpapperError) {
             self.consoleIO.writeMessage("Unexpected error occurs: \(error.message)", to: .error)
             return false
@@ -54,21 +55,12 @@ class Program {
         }
     }
     
-    private func printJsonString(wallpapperItems: [WallpapperItem]) throws -> Bool {
+    private func printJsonString(wallpapperItems: [WallpapperItem]) throws {
         let encoder = JSONEncoder()
         encoder.outputFormatting = .prettyPrinted
 
         let jsonData = try encoder.encode(wallpapperItems)
-        let jsonOptionslString = String(bytes: jsonData, encoding: .utf8)
-        
-        guard let jsonString = jsonOptionslString else {
-            self.consoleIO.writeMessage("Error during converting object into string", to: .error)
-            return false
-        }
-        
-        self.consoleIO.writeMessage("Output:", to: .standard)
-        self.consoleIO.writeMessage(jsonString, to: .standard)
-        return true
+        self.consoleIO.writeMessage(String(decoding: jsonData, as: UTF8.self))
     }
     
     private func getPathToInputFile(inputFileName: String) throws -> URL {
@@ -112,7 +104,7 @@ class Program {
     }
     
     private func printVersion() {
-        self.consoleIO.writeMessage("1.7.4")
+        self.consoleIO.writeMessage("1.8.0")
     }
     
     private func printUsage() {

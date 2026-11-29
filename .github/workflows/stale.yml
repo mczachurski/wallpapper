@@ -1,0 +1,23 @@
+name: Close stale issues
+
+on:
+  schedule:
+    - cron: '30 3 * * *'
+
+permissions:
+  issues: write
+
+jobs:
+  stale:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/stale@v11
+        with:
+          only-labels: stale
+          stale-issue-label: stale
+          days-before-stale: -1
+          days-before-issue-close: 7
+          days-before-pr-close: -1
+          remove-issue-stale-when-updated: true
+          remove-pr-stale-when-updated: false
+          close-issue-message: 'This issue was closed after 7 days without a response. If you have the requested information, please leave a comment.'
