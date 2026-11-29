@@ -45,7 +45,7 @@ public class LocationExtractor {
                 }
                 
                 latRaw = valueTag
-                lat = self.toDecimaDegrees(value: valueTag)
+                lat = self.toDecimalDegrees(value: valueTag)
                 break
             case "exif:GPSLongitude":
                 guard let valueTag = tag as? String else {
@@ -53,7 +53,7 @@ public class LocationExtractor {
                 }
 
                 lngRaw = valueTag
-                lng = self.toDecimaDegrees(value: valueTag)
+                lng = self.toDecimalDegrees(value: valueTag)
                 break
             case "xmp:CreateDate":
                 guard let valueTag = tag as? String else {
@@ -103,29 +103,24 @@ public class LocationExtractor {
         return dateFormatter.date(from: value)
     }
     
-    func toDecimaDegrees(value: String) -> Double? {
-        let parts = value.split(separator: ",")
-        guard parts.count == 2 else {
-            return nil
-        }
-        
-        let deg = Double(parts[0])
-        
-        let minParts = parts[1].split(separator: ".")
-        guard minParts.count >= 1 else {
-            return nil
-        }
-        
-        let min = Double(minParts[0])
-        
-        guard let degrees = deg else {
+    func toDecimalDegrees(value: String) -> Double? {
+        let coordinate = value.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        let hemisphere = coordinate.last.flatMap { "NSEW".contains($0) ? $0 : nil }
+        let numbers = hemisphere == nil ? coordinate[...] : coordinate.dropLast()
+        let parts = numbers.split(separator: ",", omittingEmptySubsequences: false)
+        guard parts.count == 2,
+              let degrees = Double(parts[0].trimmingCharacters(in: .whitespaces)),
+              degrees.isFinite,
+              let minutes = Double(parts[1].trimmingCharacters(in: .whitespaces)),
+              (0..<60).contains(minutes) else {
             return nil
         }
 
-        guard let minutes = min else {
-            return nil
+        let magnitude = abs(degrees) + minutes / 60
+        switch hemisphere {
+        case "S", "W": return -magnitude
+        case "N", "E": return magnitude
+        default: return degrees.sign == .minus ? -magnitude : magnitude
         }
-        
-        return degrees + (minutes / 60)
     }
 }

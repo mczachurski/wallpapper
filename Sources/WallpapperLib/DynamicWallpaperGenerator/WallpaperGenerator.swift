@@ -24,43 +24,41 @@ public class WallpaperGenerator {
             let images = imageMetadataGenerator.images
             
             let destinationData = NSMutableData()
-            if let destination = CGImageDestinationCreateWithData(destinationData, AVFileType.heic as CFString, images.count, nil) {
-                for (index, fileName) in images.enumerated() {
-                    let fileURL = URL(fileURLWithPath: fileName, relativeTo: baseURL)
+            guard let destination = CGImageDestinationCreateWithData(destinationData, AVFileType.heic as CFString, images.count, nil) else {
+                throw ImageMetadataGeneratorError.imageDestinationNotCreated
+            }
 
-                    consoleIO.writeMessage("Reading image file: '\(fileURL.absoluteString)'...", to: .debug)
-                    guard let orginalImage = NSImage(contentsOf: fileURL) else {
-                        consoleIO.writeMessage("ERROR.\n", to: .debug)
-                        return
-                    }
+            for (index, fileName) in images.enumerated() {
+                let fileURL = URL(fileURLWithPath: fileName, relativeTo: baseURL)
 
-                    consoleIO.writeMessage("OK.\n", to: .debug)
-
-                    if let cgImage = orginalImage.CGImage {
-                        if index == 0 {
-                            consoleIO.writeMessage("Adding image and metadata...", to: .debug)
-                            CGImageDestinationAddImageAndMetadata(destination, cgImage, imageMetadata, options as CFDictionary)
-                            consoleIO.writeMessage("OK.\n", to: .debug)
-                        } else {
-                            consoleIO.writeMessage("Adding image...", to: .debug)
-                            CGImageDestinationAddImage(destination, cgImage, options as CFDictionary)
-                            consoleIO.writeMessage("OK.\n", to: .debug)
-                        }
-                    }
-                }
-
-                consoleIO.writeMessage("Finalizing image container...", to: .debug)
-                guard CGImageDestinationFinalize(destination) else {
-                    throw ImageMetadataGeneratorError.imageNotFinalized
+                consoleIO.writeMessage("Reading image file: '\(fileURL.absoluteString)'...", to: .debug)
+                guard let cgImage = NSImage(contentsOf: fileURL)?.CGImage else {
+                    consoleIO.writeMessage("ERROR.\n", to: .debug)
+                    throw ImageMetadataGeneratorError.imageNotReadable(fileURL)
                 }
                 consoleIO.writeMessage("OK.\n", to: .debug)
 
-                let outputURL = URL(fileURLWithPath: outputFileName)
-                consoleIO.writeMessage("Saving data to file '\(outputURL.absoluteString)'...", to: .debug)
-                let imageData = destinationData as Data
-                try imageData.write(to: outputURL)
+                if index == 0 {
+                    consoleIO.writeMessage("Adding image and metadata...", to: .debug)
+                    CGImageDestinationAddImageAndMetadata(destination, cgImage, imageMetadata, options as CFDictionary)
+                } else {
+                    consoleIO.writeMessage("Adding image...", to: .debug)
+                    CGImageDestinationAddImage(destination, cgImage, options as CFDictionary)
+                }
                 consoleIO.writeMessage("OK.\n", to: .debug)
             }
+
+            consoleIO.writeMessage("Finalizing image container...", to: .debug)
+            guard CGImageDestinationFinalize(destination) else {
+                throw ImageMetadataGeneratorError.imageNotFinalized
+            }
+            consoleIO.writeMessage("OK.\n", to: .debug)
+
+            let outputURL = URL(fileURLWithPath: outputFileName)
+            consoleIO.writeMessage("Saving data to file '\(outputURL.absoluteString)'...", to: .debug)
+            let imageData = destinationData as Data
+            try imageData.write(to: outputURL)
+            consoleIO.writeMessage("OK.\n", to: .debug)
         } else {
             throw ImageMetadataGeneratorError.notSupportedSystem
         }

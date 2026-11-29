@@ -5,16 +5,36 @@ on:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: xcode-27
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
 
     steps:
-    - uses: actions/checkout@master
-    - name: Build
-      run: swift build --configuration release --arch arm64 --arch x86_64
+    - uses: actions/checkout@v7
+    - name: Install Swift 6.4.3
+      run: |
+        package="$RUNNER_TEMP/swift-6.4.3.pkg"
+        curl --fail --silent --show-error --location \
+          https://download.swift.org/swift-6.4.3-release/xcode/swift-6.4.3-RELEASE/swift-6.4.3-RELEASE-osx.pkg \
+          --output "$package"
+        installer -pkg "$package" -target CurrentUserHomeDirectory
+        toolchain="$HOME/Library/Developer/Toolchains/swift-6.4.3-RELEASE.xctoolchain"
+        toolchain_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$toolchain/Info.plist")
+        echo "TOOLCHAINS=$toolchain_id" >> "$GITHUB_ENV"
 
-    - uses: actions/upload-artifact@v3
+    - name: Build
+      id: build
+      run: |
+        xcrun swift --version | tee "$RUNNER_TEMP/swift-version.txt"
+        /usr/bin/grep -Eq 'Swift version 6\.4\.3([[:space:]]|$)' "$RUNNER_TEMP/swift-version.txt"
+        xcrun swift build --configuration release --arch arm64 --arch x86_64
+        bin_path=$(xcrun swift build --configuration release --arch arm64 --arch x86_64 --show-bin-path)
+        echo "bin-path=$bin_path" >> "$GITHUB_OUTPUT"
+
+    - uses: actions/upload-artifact@v7
       with:
         name: wallpaper
+        if-no-files-found: error
         path: |
-          .build/apple/Products/Release/wallpapper
-          .build/apple/Products/Release/wallpapper-exif
+          ${{ steps.build.outputs.bin-path }}/wallpapper
+          ${{ steps.build.outputs.bin-path }}/wallpapper-exif

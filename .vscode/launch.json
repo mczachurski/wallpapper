@@ -1,0 +1,44 @@
+{
+    "configurations": [
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:wallpapper}",
+            "name": "Debug wallpapper",
+            "target": "wallpapper",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug wallpapper"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:wallpapper}",
+            "name": "Release wallpapper",
+            "target": "wallpapper",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release wallpapper"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:wallpapper}",
+            "name": "Debug wallpapper-exif",
+            "target": "wallpapper-exif",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug wallpapper-exif"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:wallpapper}",
+            "name": "Release wallpapper-exif",
+            "target": "wallpapper-exif",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release wallpapper-exif"
+        }
+    ]
+}
