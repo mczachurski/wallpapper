@@ -26,7 +26,7 @@ jobs:
       id: build
       run: |
         xcrun swift --version | tee "$RUNNER_TEMP/swift-version.txt"
-        rg -q 'Swift version 6\.4\.3([[:space:]]|$)' "$RUNNER_TEMP/swift-version.txt"
+        /usr/bin/grep -Eq 'Swift version 6\.4\.3([[:space:]]|$)' "$RUNNER_TEMP/swift-version.txt"
         xcrun swift build --configuration release --arch arm64 --arch x86_64
         bin_path=$(xcrun swift build --configuration release --arch arm64 --arch x86_64 --show-bin-path)
         echo "bin-path=$bin_path" >> "$GITHUB_OUTPUT"
