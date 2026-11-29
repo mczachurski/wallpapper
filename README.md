@@ -125,6 +125,21 @@ Properties:
 
 To calculate proper altitude and azimuth, you can use the `wallpapper-exif` application or a web page: [https://gml.noaa.gov/grad/solcalc/azel.html](https://gml.noaa.gov/grad/solcalc/azel.html) or [https://www.omnicalculator.com/physics/sun-angle](https://www.omnicalculator.com/physics/sun-angle). On the web page, you have to enter the place where you take a photo and the date. Then the system generates for you the altitude and azimuth of the Sun during the whole day.
 
+#### Solar frames change too early
+
+macOS selects the displayed frame using the solar positions stored in the HEIC. If the dawn image appears around midnight, try adding a solar position for your night image on the eastern side of the sky. If the daytime image changes too early around noon, try adding a position for that image on the western side. You can reuse the same `fileName` for multiple positions. Wallpapper embeds each image once.
+
+For the configuration in [issue #78](https://github.com/mczachurski/wallpapper/issues/78), add these two entries to the existing JSON array and regenerate the HEIC:
+
+```json
+[
+  { "fileName": "night.jpeg", "altitude": -20, "azimuth": 60 },
+  { "fileName": "day.jpeg", "altitude": 60, "azimuth": 250 }
+]
+```
+
+These coordinates are a starting point for that example. Adjust the positions for your location and desired transitions. For changes at fixed local times, use a [time-based wallpaper](#time).
+
 ### Time
 
 For a wallpaper that is based on the OS time `json` file have to have a structure like the snippet below.
@@ -159,7 +174,9 @@ Properties:
 - `isPrimary` - information about the image that is the primary image (it will be visible after creating the `heic` file). Only one of the files can be primary.
 - `isForLight` - if `true`, the picture will be displayed when the user chooses "Light (static)" wallpaper
 - `isForDark` - if `true`, the picture will be displayed when the user chooses "Dark (static)" wallpaper
-- `time` - time when wallpaper will be changed (most important is hour).
+- `time` - local time of the transition in `HH:mm:ss` format. Wallpapper stores transitions with minute precision. If you supply a timestamp with a time zone offset, Wallpapper converts it to the local time zone of the Mac that generates the HEIC.
+
+If the schedule has no transition at midnight, Wallpapper uses the last scheduled frame of the previous day from `00:00` until the first transition. Add an explicit `00:00:00` entry to choose a different frame at midnight.
 
 ### Appearance
 

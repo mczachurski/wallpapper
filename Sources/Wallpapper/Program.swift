@@ -191,7 +191,7 @@ class Program {
     }
 
     private func printVersion() {
-        self.consoleIO.writeMessage("1.8.0")
+        self.consoleIO.writeMessage("1.9.0")
     }
 
     private func printUsage() {

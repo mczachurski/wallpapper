@@ -32,7 +32,14 @@ public class ImageMetadataGenerator {
 
         if sequenceInfo.sequenceItems != nil {
             try self.appendDesktopProperties(to: imageMetadata, withKey: "solar", value: sequenceInfo)
-        } else if sequenceInfo.timeItems != nil {
+        } else if let timeItems = sequenceInfo.timeItems {
+            if !timeItems.contains(where: { $0.time == 0 }),
+               let lastFrame = timeItems.max(by: { $0.time < $1.time }) {
+                let midnight = TimeItem()
+                midnight.time = 0
+                midnight.imageIndex = lastFrame.imageIndex
+                sequenceInfo.timeItems = [midnight] + timeItems
+            }
             try self.appendDesktopProperties(to: imageMetadata, withKey: "h24", value: sequenceInfo)
         } else {
             try self.appendDesktopProperties(to: imageMetadata, withKey: "apr", value: sequenceInfo.apperance)
