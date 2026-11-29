@@ -240,3 +240,14 @@ $ wallpapper-exif 1.jpeg 2.jpeg 3.jpeg
 `json` should be produced as output on the console.
 
 Sun calculations have been created based on the [JavaScript library](https://github.com/mourner/suncalc) created by [Vladimir Agafonkin](http://agafonkin.com/en) ([@mourner](https://github.com/mourner)).
+
+### Creating a schedule from photo capture times
+
+Use `wallpapper-exif --time` to generate a [time-based](#time) configuration from the local capture times stored in your photos. This mode works with photos that have no GPS metadata.
+
+```bash
+wallpapper-exif --time --primary day.jpg --light day.jpg --dark night.jpg photos/*.jpg > wallpapper.json
+wallpapper -i wallpapper.json
+```
+
+The optional `--primary`, `--light` and `--dark` flags take exact filenames, including the extension. Each must match exactly one input. The generated JSON contains absolute image paths, so you can save it in a different directory. Capture time comes from EXIF `DateTimeOriginal`, with XMP `CreateDate` as a fallback. The schedule uses the clock time recorded in the photo. If a capture date is missing or invalid, the command reports the file and exits with an error.

@@ -9,13 +9,9 @@ import Foundation
 enum OptionType: String {
     case help = "-h"
     case version = "-v"
-    case unknown
-
-    init(value: String) {
-        switch value {
-        case "-h": self = .help
-        case "-v": self = .version
-        default: self = .unknown
-        }
-    }
+    case time = "--time"
+    case primary = "--primary"
+    case light = "--light"
+    case dark = "--dark"
+    case endOptions = "--"
 }

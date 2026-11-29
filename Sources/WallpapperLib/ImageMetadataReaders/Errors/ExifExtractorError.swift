@@ -23,7 +23,7 @@ public enum ExifExtractorError: WallpapperError {
         case .imageMetadataNotCreated:
             return "CGImageMetadata object cannot be created."
         case .missingCreationDate:
-            return "Missing 'xmp:CreateDate' exif metadata."
+            return "Missing capture date metadata (EXIF DateTimeOriginal or XMP CreateDate)."
         case .missingLongitude:
             return "Missing 'exif:GPSLongitude' exif metadata."
         case .missingLatitude:
