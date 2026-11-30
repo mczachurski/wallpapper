@@ -40,6 +40,11 @@ public class ImageMetadataGenerator {
                 midnight.imageIndex = lastFrame.imageIndex
                 sequenceInfo.timeItems = [midnight] + timeItems
             }
+
+            // macOS cannot combine a time schedule with light and dark stills:
+            // given both in h24 it shows the first image at every hour.
+            // Reported to Apple as FB25787943; remove this once that is fixed.
+            sequenceInfo.apperance = nil
             try self.appendDesktopProperties(to: imageMetadata, withKey: "h24", value: sequenceInfo)
         } else {
             try self.appendDesktopProperties(to: imageMetadata, withKey: "apr", value: sequenceInfo.apperance)
