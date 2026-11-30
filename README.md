@@ -149,7 +149,6 @@ For a wallpaper that is based on the OS time `json` file have to have a structur
     {
         "fileName": "1.png",
         "isPrimary": true,
-        "isForLight": true,
         "time": "10:25:43"
     },
     {
@@ -162,7 +161,6 @@ For a wallpaper that is based on the OS time `json` file have to have a structur
     },
     {
         "fileName": "4.png",
-        "isForDark": true,
         "time": "20:10:45"
     }
 ]
@@ -172,11 +170,11 @@ Properties:
 
 - `fileName` - name of picture file (you can use the same file for a few nodes).
 - `isPrimary` - information about the image that is the primary image (it will be visible after creating the `heic` file). Only one of the files can be primary.
-- `isForLight` - if `true`, the picture will be displayed when the user chooses "Light (static)" wallpaper
-- `isForDark` - if `true`, the picture will be displayed when the user chooses "Dark (static)" wallpaper
 - `time` - local time of the transition in `HH:mm:ss` format. Wallpapper stores transitions with minute precision. If you supply a timestamp with a time zone offset, Wallpapper converts it to the local time zone of the Mac that generates the HEIC.
 
 If the schedule has no transition at midnight, Wallpapper uses the last scheduled frame of the previous day from `00:00` until the first transition. Add an explicit `00:00:00` entry to choose a different frame at midnight.
+
+A time-based wallpaper cannot also offer the "Light (static)" and "Dark (static)" options, so Wallpapper ignores `isForLight` and `isForDark` here. Given a time schedule together with light and dark images, macOS (checked on 27.3) shows the first image at every hour, or follows the system appearance and ignores the schedule, depending on how the two are stored. This is reported to Apple as FB25787943, and the flags can be honoured again once it is fixed.
 
 ### Appearance
 
